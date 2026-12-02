@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数图助手</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 顶栏 -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="logo">📐</span>
+      <h1 class="app-title">数图助手</h1>
+    </div>
+    <div class="topbar-right">
+      <div class="mode-switch">
+        <button id="mode2d" class="mode-btn active" data-mode="2d">2D 模式</button>
+        <button id="mode3d" class="mode-btn" data-mode="3d">3D 模式</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="main-container">
+    <!-- 左侧栏 -->
+    <aside class="sidebar">
+      <!-- 函数输入区 (默认展开) -->
+      <section class="panel expanded">
+        <h2 class="panel-title">
+          <span>📐 函数输入</span>
+          <span class="toggle-icon">▼</span>
+        </h2>
+        <div class="panel-content">
+          <div id="funcInput2d" class="func-input-area">
+            <div class="input-row">
+              <label>表达式类型：</label>
+              <select id="exprType2d">
+                <option value="explicit">显式函数 y = f(x)</option>
+                <option value="polar">极坐标 r = f(θ)</option>
+                <option value="parametric">参数方程 x(t), y(t)</option>
+                <option value="implicit">隐函数 F(x,y)=0</option>
+              </select>
+            </div>
+            <div class="input-row" id="row-explicit">
+              <label>y =</label>
+              <input type="text" id="exprY" value="sin(x)" placeholder="如 sin(x)、x^2、log(x)" />
+            </div>
+            <div class="input-row hidden" id="row-polar">
+              <label>r =</label>
+              <input type="text" id="exprR" value="1+cos(theta)" placeholder="如 1+cos(theta)" />
+            </div>
+            <div class="input-row hidden" id="row-parametric">
+              <label>x(t) =</label>
+              <input type="text" id="exprXt" value="cos(t)" />
+              <label>y(t) =</label>
+              <input type="text" id="exprYt" value="sin(t)" />
+            </div>
+            <div class="input-row hidden" id="row-implicit">
+              <label>F(x,y) =</label>
+              <input type="text" id="exprImplicit" value="x^2+y^2-1" placeholder="如 x^2+y^2-1" />
+            </div>
+            <div class="input-row range-row">
+              <label>范围：</label>
+              <input type="number" id="range2dMin" value="-10" step="0.5" />
+              <span>~</span>
+              <input type="number" id="range2dMax" value="10" step="0.5" />
+            </div>
+            <div class="input-row">
+              <label>
+                <input type="checkbox" id="fillIntegral" /> 填充积分区域
+              </label>
+              <label>
+                <input type="checkbox" id="showAnnotation" checked /> 动态标注
+              </label>
+            </div>
+            <div class="btn-row">
+              <button id="btnAdd2d" class="btn btn-primary">添加并绘制</button>
+              <button id="btnClear2d" class="btn btn-secondary">清空</button>
+            </div>
+          </div>
+
+          <div id="funcInput3d" class="func-input-area hidden">
+            <div class="input-row">
+              <label>坐标系：</label>
+              <select id="coordSystem">
+                <option value="cartesian">直角坐标 (x,y,z)</option>
+                <option value="cylindrical">柱坐标 (r,θ,z)</option>
+                <option value="spherical">球坐标 (ρ,θ,φ)</option>
+              </select>
+            </div>
+            <div class="input-row">
+              <label>曲面类型：</label>
+              <select id="surfType3d">
+                <option value="explicit">显式曲面 z = f(x,y)</option>
+                <option value="parametric">参数曲面 x(u,v), y(u,v), z(u,v)</option>
+                <option value="quadric">二次曲面模板</option>
+                <option value="rotation">旋转曲面</option>
+              </select>
+            </div>
+            <div class="input-row" id="row-surf-explicit">
+              <label>z =</label>
+              <input type="text" id="exprZ" value="x^2+y^2" placeholder="如 x^2+y^2、sin(sqrt(x^2+y^2))" />
+            </div>
+            <div class="input-row hidden" id="row-surf-parametric">
+              <label>x(u,v)=</label>
+              <input type="text" id="exprXu" value="cos(u)*sin(v)" />
+              <label>y(u,v)=</label>
+              <input type="text" id="exprYu" value="sin(u)*sin(v)" />
+              <label>z(u,v)=</label>
+              <input type="text" id="exprZu" value="cos(v)" />
+            </div>
+            <div class="input-row hidden" id="row-surf-quadric">
+              <label>选择模板：</label>
+              <select id="quadricSelect">
+                <option value="sphere">球面 x²+y²+z²=R²</option>
+                <option value="ellipsoid">椭球面 x²/a²+y²/b²+z²/c²=1</option>
+                <option value="cone">锥面 z²=x²+y²</option>
+                <option value="elliptic-cone">椭圆锥面 z²=x²/a²+y²/b²</option>
+                <option value="cylinder-x">圆柱面 x²+y²=R²</option>
+                <option value="paraboloid">椭圆抛物面 z=x²+y²</option>
+                <option value="hyperboloid1">单叶双曲面 x²+y²-z²=1</option>
+                <option value="hyperboloid2">双叶双曲面 x²+y²-z²=-1</option>
+                <option value="hyperbolic-paraboloid">双曲抛物面 z=x²-y²</option>
+              </select>
+            </div>
+            <div class="input-row hidden" id="row-surf-rotation">
+              <label>母线 y =</label>
+              <input type="text" id="rotationExpr" value="sqrt(x)" placeholder="绕 x 轴旋转的母线" />
+              <label>旋转轴：</label>
+              <select id="rotationAxis">
+                <option value="x">x 轴</option>
+                <option value="y">y 轴</option>
+              </select>
+            </div>
+            <div class="input-row range-row">
+              <label>x 范围：</label>
+              <input type="number" id="range3dXmin" value="-5" step="0.5" />
+              <span>~</span>
+              <input type="number" id="range3dXmax" value="5" step="0.5" />
+            </div>
+            <div class="input-row range-row">
+              <label>y 范围：</label>
+              <input type="number" id="range3dYmin" value="-5" step="0.5" />
+              <span>~</span>
+              <input type="number" id="range3dYmax" value="5" step="0.5" />
+            </div>
+            <div class="input-row range-row">
+              <label>网格密度：</label>
+              <input type="number" id="gridDensity" value="50" min="10" max="150" step="5" />
+            </div>
+            <div class="btn-row">
+              <button id="btnAdd3d" class="btn btn-primary">绘制曲面</button>
+              <button id="btnClear3d" class="btn btn-secondary">清空</button>
+            </div>
+          </div>
+          <div id="errorBox" class="error-box hidden"></div>
+        </div>
+      </section>
+
+      <!-- 剖分与辅助分析（仅 3D） -->
+      <section class="panel" id="analysisPanel">
+        <h2 class="panel-title">
+          <span>🔍 剖分与辅助分析</span>
+          <span class="toggle-icon">▶</span>
+        </h2>
+        <div class="panel-content">
+          <div class="input-row">
+            <label>切点 x₀ =</label>
+            <input type="number" id="tangentX0" value="1" step="0.1" style="width:70px;flex:0 0 70px" />
+            <label>y₀ =</label>
+            <input type="number" id="tangentY0" value="1" step="0.1" style="width:70px;flex:0 0 70px" />
+          </div>
+          <div class="btn-row">
+            <button id="btnTangentPlane" class="btn btn-secondary">切平面</button>
+            <button id="btnNormalVector" class="btn btn-secondary">法向量</button>
+          </div>
+          <div class="btn-row">
+            <button id="btnContour" class="btn btn-secondary">等高线图</button>
+            <button id="btnCrossSection" class="btn btn-secondary">截面视图</button>
+          </div>
+          <div class="input-row">
+            <label>截面平面：</label>
+            <select id="crossSectionPlane">
+              <option value="z">z = 常数</option>
+              <option value="x">x = 常数</option>
+              <option value="y">y = 常数</option>
+            </select>
+            <label>值：</label>
+            <input type="number" id="crossSectionValue" value="2" step="0.5" style="width:60px;flex:0 0 60px" />
+          </div>
+          <div class="btn-row">
+            <button id="btnProjectionXY" class="btn btn-secondary">XY 投影</button>
+            <button id="btnProjectionXZ" class="btn btn-secondary">XZ 投影</button>
+            <button id="btnProjectionYZ" class="btn btn-secondary">YZ 投影</button>
+          </div>
+          <div id="analysisResult" class="analysis-result hidden"></div>
+        </div>
+      </section>
+
+      <!-- 常用知识库 -->
+      <section class="panel">
+        <h2 class="panel-title">
+          <span>📚 常用知识库</span>
+          <span class="toggle-icon">▶</span>
+        </h2>
+        <div class="panel-content">
+          <div id="preset2d" class="preset-area">
+            <div class="preset-group">
+              <span class="preset-label">常见一元函数：</span>
+              <button class="preset-btn" data-expr="sin(x)">sin(x)</button>
+              <button class="preset-btn" data-expr="cos(x)">cos(x)</button>
+              <button class="preset-btn" data-expr="x^2">x²</button>
+              <button class="preset-btn" data-expr="x^3">x³</button>
+              <button class="preset-btn" data-expr="1/x">1/x</button>
+              <button class="preset-btn" data-expr="sqrt(x)">√x</button>
+              <button class="preset-btn" data-expr="exp(x)">eˣ</button>
+              <button class="preset-btn" data-expr="log(x)">ln(x)</button>
+              <button class="preset-btn" data-expr="abs(x)">|x|</button>
+            </div>
+            <div class="preset-group">
+              <span class="preset-label">反三角与双曲：</span>
+              <button class="preset-btn" data-expr="asin(x)">arcsin(x)</button>
+              <button class="preset-btn" data-expr="acos(x)">arccos(x)</button>
+              <button class="preset-btn" data-expr="atan(x)">arctan(x)</button>
+	      <button class="preset-btn" data-expr="arccot(x)">arccot(x)</button>
+ 	      <button class="preset-btn" data-expr="arcsec(x)">arcsec(x)</button>
+	      <button class="preset-btn" data-expr="arccsc(x)">arccsc(x)</button>
+              <button class="preset-btn" data-expr="sinh(x)">sinh(x)</button>
+              <button class="preset-btn" data-expr="cosh(x)">cosh(x)</button>
+              <button class="preset-btn" data-expr="tanh(x)">tanh(x)</button>
+	      <button class="preset-btn" data-expr="arsinh(x)">arsinh(x)</button>
+              <button class="preset-btn" data-expr="arcosh(x)">arcosh(x)</button>
+              <button class="preset-btn" data-expr="artanh(x)">artanh(x)</button>
+	      <button class="preset-btn" data-expr="sgn(x)">sgn(x)</button>
+	      <button class="preset-btn" data-expr="u(x)">u(x)</button>
+            </div>
+            <div class="preset-group">
+              <span class="preset-label">有理与复合：</span>
+              <button class="preset-btn" data-expr="1/(1+x^2)">1/(1+x²)</button>
+              <button class="preset-btn" data-expr="x/(x^2+1)">x/(x²+1)</button>
+              <button class="preset-btn" data-expr="sin(x)/x">sin(x)/x</button>
+              <button class="preset-btn" data-expr="exp(-x^2)">e^(-x²)</button>
+            </div>
+            <div class="preset-group">
+              <span class="preset-label">极坐标方程：</span>
+              <button class="preset-btn" data-type="polar" data-expr="1+cos(theta)">心形线</button>
+              <button class="preset-btn" data-type="polar" data-expr="cos(2*theta)">玫瑰线(4叶)</button>
+              <button class="preset-btn" data-type="polar" data-expr="sin(3*theta)">玫瑰线(3叶)</button>
+              <button class="preset-btn" data-type="polar" data-expr="theta">阿基米德螺线</button>
+              <button class="preset-btn" data-type="polar" data-expr="exp(0.2*theta)">对数螺线</button>
+              <button class="preset-btn" data-type="polar" data-expr="sqrt(cos(2*theta))">双纽线</button>
+            </div>
+          </div>
+          <div id="preset3d" class="preset-area hidden">
+            <div class="preset-group">
+              <span class="preset-label">常见曲面：</span>
+              <button class="preset-btn" data-type="3d" data-expr="x^2+y^2">旋转抛物面</button>
+              <button class="preset-btn" data-type="3d" data-expr="sqrt(x^2+y^2)">圆锥面</button>
+              <button class="preset-btn" data-type="3d" data-expr="sin(sqrt(x^2+y^2))">水波面</button>
+              <button class="preset-btn" data-type="3d" data-expr="x^2-y^2">双曲抛物面</button>
+              <button class="preset-btn" data-type="3d" data-expr="exp(-x^2-y^2)">高斯帽</button>
+              <button class="preset-btn" data-type="3d" data-expr="sin(x)*cos(y)">正弦乘积面</button>
+              <button class="preset-btn" data-type="3d" data-expr="x*y">双曲抛物面(xy)</button>
+            </div>
+            <div class="preset-group">
+              <span class="preset-label">二次曲面模板：</span>
+              <button class="preset-btn" data-type="3d" data-quadric="sphere">球面</button>
+              <button class="preset-btn" data-type="3d" data-quadric="ellipsoid">椭球面</button>
+              <button class="preset-btn" data-type="3d" data-quadric="cone">圆锥面</button>
+              <button class="preset-btn" data-type="3d" data-quadric="cylinder-x">圆柱面</button>
+              <button class="preset-btn" data-type="3d" data-quadric="hyperboloid1">单叶双曲面</button>
+              <button class="preset-btn" data-type="3d" data-quadric="hyperboloid2">双叶双曲面</button>
+              <button class="preset-btn" data-type="3d" data-quadric="hyperbolic-paraboloid">双曲抛物面</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 参数调节面板 -->
+      <section class="panel">
+        <h2 class="panel-title">
+          <span>🎨 显示参数</span>
+          <span class="toggle-icon">▶</span>
+        </h2>
+        <div class="panel-content">
+          <div class="input-row">
+            <label>颜色：</label>
+            <input type="color" id="lineColor" value="#1f77b4" />
+          </div>
+          <div class="input-row">
+            <label>线宽：</label>
+            <input type="range" id="lineWidth" min="1" max="8" value="2" />
+            <span id="lineWidthVal">2</span>
+          </div>
+          <div class="input-row">
+            <label>透明度：</label>
+            <input type="range" id="opacity" min="0.1" max="1" step="0.1" value="1" />
+            <span id="opacityVal">1.0</span>
+          </div>
+          <div class="input-row">
+            <label>
+              <input type="checkbox" id="showGrid" checked /> 显示网格
+            </label>
+            <label>
+              <input type="checkbox" id="showAxes" checked /> 显示坐标轴
+            </label>
+          </div>
+          <div class="input-row" id="viewPresetRow">
+            <label>视角预设：</label>
+            <select id="viewPreset">
+              <option value="default">默认视角</option>
+              <option value="top">俯视图 (XY)</option>
+              <option value="front">正视图 (XZ)</option>
+              <option value="side">侧视图 (YZ)</option>
+              <option value="iso">等轴测</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- 已添加函数列表 -->
+      <section class="panel">
+        <h2 class="panel-title">
+          <span>📋 已添加函数</span>
+          <span class="toggle-icon">▶</span>
+        </h2>
+        <div class="panel-content">
+          <div id="funcList" class="func-list">
+            <p class="empty-hint">暂无函数</p>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- 主绘图区 -->
+    <main class="plot-area">
+      <div id="plotContainer"></div>
+    </main>
+  </div>
+
+  <!-- 底栏 -->
+  <footer class="bottombar">
+    <div class="bottombar-left">
+      <button id="btnSaveConfig" class="btn btn-small">保存配置</button>
+      <button id="btnLoadConfig" class="btn btn-small">载入配置</button>
+    </div>
+    <div id="statusBar" class="status-bar">就绪</div>
+    <div class="bottombar-right">
+      <button id="btnExportPng" class="btn btn-small">导出 PNG</button>
+      <button id="btnExportPngTrans" class="btn btn-small">透明背景 PNG</button>
+      <button id="btnExportGif" class="btn btn-small">导出 GIF</button>
+    </div>
+  </footer>
+
+  <!-- 库文件 -->
+  <script src="lib/plotly.min.js"></script>
+  <script src="lib/math.min.js"></script>
+  <script src="lib/algebrite.min.js"></script>
+  <script src="lib/gif.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

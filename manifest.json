@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "MathGraph Helper 数图助手",
+  "version": "1.0.0",
+  "description": "2D/3D数学函数可视化绘图工具，快速绘制函数图像",
+  "icons": {
+    "32": "icon/icon-32.png",
+    "128": "icon/icon-128.png"
+  },
+  "action": {
+    "default_icon": {
+      "32": "icon/icon-32.png",
+      "128": "icon/icon-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}
